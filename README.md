@@ -57,6 +57,7 @@ AI agents run with shell access inside the container, so it is locked down (deta
 | `AgentTown.Contracts` | NATS subjects, event records, seed records, the small `Bus` wrapper |
 | `AgentTown.World` | `Town`: map and BFS pathfinding, moving 1 cell per tick, jobs and wages, shops, transfers; validates every action (ADR-002). Also serves the web UI (`wwwroot/index.html`, one page with a canvas map that polls `/api/state`) |
 | `AgentTown.Agents` | `Planner` (rules), `Moments` (when to ask the LLM, ADR-003), `LlmScheduler` (budget, concurrency, timeout), `Prompts`, `Memory` (recency + importance + relevance), `Relationships`, `Brain` (decisions and conversations), `AgentLoop` |
+| `AgentTown.Spy` | Prints every NATS message live (`dotnet run --project src/AgentTown.Spy -- --no-ticks`), to show the services talking to each other |
 
 Data lives in `seed/`: `agents.json`, `map.json` (buildings, jobs, shop stock) and the two LLM system prompts.
 
