@@ -128,6 +128,13 @@ public class AgentLoop
     // Money the agent got without doing anything itself (a wage or a gift).
     public void OnTransaction(TransactionCompleted tx)
     {
+        if (tx.Kind == "BankLoss" && _agents.ContainsKey(tx.FromAccount)) // a town event took money: update our copy now
+        {
+            var loser = _agents[tx.FromAccount];
+            loser.Money -= tx.Amount;
+            _ = _memory.RememberAsync(loser.Id, $"The bank collapsed and I lost {tx.Amount:0.00} EUR of my savings.", 8, tx.Tick);
+            return;
+        }
         if (!_agents.ContainsKey(tx.ToAccount))
             return;
         _ = _memory.RememberTransactionAsync(_agents[tx.ToAccount], tx);

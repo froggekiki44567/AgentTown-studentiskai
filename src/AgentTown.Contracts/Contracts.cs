@@ -48,7 +48,7 @@ public record AgentStateDelta(decimal Money, int X, int Y, string? LocationId, A
 
 public record ActionResult(Guid AgentId, Guid RequestId, bool Success, string? FailureReason, AgentStateDelta Delta);
 
-// Kind is "Wage", "Purchase" or "Transfer". Guid.Empty means the town (employer or shop).
+// Kind is "Wage", "Purchase", "Transfer" or "BankLoss". Guid.Empty means the town (employer or shop).
 public record TransactionCompleted(Guid TxId, Guid FromAccount, Guid ToAccount, decimal Amount, string Kind, string? Memo, long Tick);
 
 public record ConversationMessage(Guid ConversationId, Guid SpeakerId, Guid ListenerId, string Text, int LineIndex, bool IsFinal);

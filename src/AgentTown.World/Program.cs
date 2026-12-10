@@ -45,9 +45,14 @@ app.MapGet("/api/state", async () =>
     }
 });
 
+// World applies the effect first (e.g. a bank collapse takes money), then tells everyone what happened.
 app.MapPost("/api/event", async (TownEventApplied townEvent) =>
 {
-    await bus.PublishAsync(Subjects.TownEvent, townEvent);
+    await Locked(() =>
+    {
+        string text = town.ApplyEvent(townEvent.Description);
+        town.Outbox.Add(new OutMessage(Subjects.TownEvent, new TownEventApplied(text)));
+    });
 });
 
 var stop = app.Lifetime.ApplicationStopping;

@@ -241,6 +241,26 @@ public class Town
         return null;
     }
 
+    // A town event from the web page. Some events change the world; the agents get the text with the effect.
+    public string ApplyEvent(string description)
+    {
+        string text = description.ToLower();
+        bool bank = text.Contains("bank") && (text.Contains("collaps") || text.Contains("crash") || text.Contains("bankrut"));
+        if (!bank)
+            return description;
+
+        // Everyone loses 30% of their money (we have no bank accounts, so it comes out of their savings).
+        foreach (var r in Residents.Values)
+        {
+            decimal lost = Math.Round(r.Money * 0.3m, 2);
+            if (lost <= 0)
+                continue;
+            r.Money -= lost;
+            AddTransaction(r.Seed.Id, Guid.Empty, lost, "BankLoss", "bank collapse");
+        }
+        return description + " Everyone lost 30% of their savings.";
+    }
+
     // Every night the shops get their goods back.
     private void Restock()
     {

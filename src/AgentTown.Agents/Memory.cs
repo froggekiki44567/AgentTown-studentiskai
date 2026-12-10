@@ -13,7 +13,8 @@ public class MemoryRecord
 }
 
 // First-person memories of the agents. They are recalled like in the Stanford "Generative Agents" paper:
-// score = recency + importance + relevance, each scaled to 0–1 over all memories of the agent.
+// score = recency + importance + relevance, each already between 0 and 1.
+// They are not rescaled, so an important memory from yesterday still beats "I ate bread" from an hour ago.
 public class Memory
 {
     public const int TopK = 5;           // how many memories go into a prompt
@@ -125,9 +126,6 @@ public class Memory
             importance[i] = all[i].Importance / 10.0;
             relevance[i] = Cosine(queryEmbedding, all[i].Embedding);
         }
-        Normalize(recency);
-        Normalize(importance);
-        Normalize(relevance);
         for (int i = 0; i < all.Count; i++)
             all[i].Score = recency[i] + importance[i] + relevance[i];
 
@@ -156,14 +154,5 @@ public class Memory
         if (lengthA == 0 || lengthB == 0)
             return 0;
         return dot / Math.Sqrt(lengthA * lengthB);
-    }
-
-    // Scales the values to 0–1. If all values are the same they can't rank anything, so they all become 0.
-    private static void Normalize(double[] values)
-    {
-        double min = values.Min();
-        double max = values.Max();
-        for (int i = 0; i < values.Length; i++)
-            values[i] = max - min < 1e-12 ? 0 : (values[i] - min) / (max - min);
     }
 }
