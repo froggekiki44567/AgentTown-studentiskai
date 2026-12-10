@@ -1,0 +1,282 @@
+{
+  "width": 25,
+  "height": 13,
+  "roadEvery": 4,
+  "buildings": [
+    {
+      "id": "home-1",
+      "type": "Home",
+      "name": "Home 1",
+      "x": 1,
+      "y": 1,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-2",
+      "type": "Home",
+      "name": "Home 2",
+      "x": 5,
+      "y": 1,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-3",
+      "type": "Home",
+      "name": "Home 3",
+      "x": 9,
+      "y": 1,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-4",
+      "type": "Home",
+      "name": "Home 4",
+      "x": 13,
+      "y": 1,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-5",
+      "type": "Home",
+      "name": "Home 5",
+      "x": 17,
+      "y": 1,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-6",
+      "type": "Home",
+      "name": "Home 6",
+      "x": 21,
+      "y": 1,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-7",
+      "type": "Home",
+      "name": "Home 7",
+      "x": 2,
+      "y": 3,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "home-8",
+      "type": "Home",
+      "name": "Home 8",
+      "x": 6,
+      "y": 3,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "bakery-1",
+      "type": "Bakery",
+      "name": "Kazlauskai Bakery",
+      "x": 2,
+      "y": 5,
+      "openHour": 6,
+      "closeHour": 23
+    },
+    {
+      "id": "shop-1",
+      "type": "Shop",
+      "name": "Corner Shop",
+      "x": 6,
+      "y": 5,
+      "openHour": 8,
+      "closeHour": 21
+    },
+    {
+      "id": "cafe-1",
+      "type": "Cafe",
+      "name": "Town Cafe",
+      "x": 10,
+      "y": 5,
+      "openHour": 8,
+      "closeHour": 22
+    },
+    {
+      "id": "bank-1",
+      "type": "Bank",
+      "name": "Town Bank",
+      "x": 14,
+      "y": 5,
+      "openHour": 9,
+      "closeHour": 17
+    },
+    {
+      "id": "townhall-1",
+      "type": "TownHall",
+      "name": "Town Hall",
+      "x": 18,
+      "y": 5,
+      "openHour": 8,
+      "closeHour": 17
+    },
+    {
+      "id": "park-1",
+      "type": "Park",
+      "name": "Central Park",
+      "x": 10,
+      "y": 9,
+      "openHour": 0,
+      "closeHour": 0
+    },
+    {
+      "id": "factory-1",
+      "type": "Factory",
+      "name": "Factory",
+      "x": 22,
+      "y": 9,
+      "openHour": 0,
+      "closeHour": 0
+    }
+  ],
+  "jobs": [
+    {
+      "id": "job-bakery-owner",
+      "buildingId": "bakery-1",
+      "title": "Bakery owner",
+      "wage": 90,
+      "shiftStart": 6,
+      "shiftEnd": 14
+    },
+    {
+      "id": "job-baker",
+      "buildingId": "bakery-1",
+      "title": "Baker",
+      "wage": 60,
+      "shiftStart": 5,
+      "shiftEnd": 13
+    },
+    {
+      "id": "job-cafe-owner",
+      "buildingId": "cafe-1",
+      "title": "Cafe owner",
+      "wage": 80,
+      "shiftStart": 9,
+      "shiftEnd": 17
+    },
+    {
+      "id": "job-cafe-waiter",
+      "buildingId": "cafe-1",
+      "title": "Waiter",
+      "wage": 50,
+      "shiftStart": 12,
+      "shiftEnd": 20
+    },
+    {
+      "id": "job-bank-manager",
+      "buildingId": "bank-1",
+      "title": "Bank manager",
+      "wage": 120,
+      "shiftStart": 9,
+      "shiftEnd": 17
+    },
+    {
+      "id": "job-bank-clerk",
+      "buildingId": "bank-1",
+      "title": "Bank clerk",
+      "wage": 70,
+      "shiftStart": 9,
+      "shiftEnd": 17
+    },
+    {
+      "id": "job-shop-owner",
+      "buildingId": "shop-1",
+      "title": "Shop owner",
+      "wage": 85,
+      "shiftStart": 8,
+      "shiftEnd": 16
+    },
+    {
+      "id": "job-shop-assistant",
+      "buildingId": "shop-1",
+      "title": "Shop assistant",
+      "wage": 55,
+      "shiftStart": 13,
+      "shiftEnd": 21
+    },
+    {
+      "id": "job-cashier",
+      "buildingId": "shop-1",
+      "title": "Cashier",
+      "wage": 55,
+      "shiftStart": 8,
+      "shiftEnd": 16
+    },
+    {
+      "id": "job-factory-manager",
+      "buildingId": "factory-1",
+      "title": "Factory manager",
+      "wage": 110,
+      "shiftStart": 8,
+      "shiftEnd": 16
+    },
+    {
+      "id": "job-factory-worker",
+      "buildingId": "factory-1",
+      "title": "Factory worker",
+      "wage": 65,
+      "shiftStart": 7,
+      "shiftEnd": 15
+    },
+    {
+      "id": "job-town-clerk",
+      "buildingId": "townhall-1",
+      "title": "Town clerk",
+      "wage": 70,
+      "shiftStart": 8,
+      "shiftEnd": 16
+    },
+    {
+      "id": "job-mayor",
+      "buildingId": "townhall-1",
+      "title": "Mayor",
+      "wage": 130,
+      "shiftStart": 9,
+      "shiftEnd": 17
+    },
+    {
+      "id": "job-park-keeper",
+      "buildingId": "park-1",
+      "title": "Park keeper",
+      "wage": 50,
+      "shiftStart": 8,
+      "shiftEnd": 16
+    }
+  ],
+  "stock": [
+    {
+      "buildingId": "bakery-1",
+      "item": "bread",
+      "price": 3,
+      "quantity": 60
+    },
+    {
+      "buildingId": "shop-1",
+      "item": "bread",
+      "price": 3.5,
+      "quantity": 30
+    },
+    {
+      "buildingId": "shop-1",
+      "item": "apple",
+      "price": 1,
+      "quantity": 50
+    },
+    {
+      "buildingId": "cafe-1",
+      "item": "coffee",
+      "price": 2.5,
+      "quantity": 40
+    }
+  ]
+}
