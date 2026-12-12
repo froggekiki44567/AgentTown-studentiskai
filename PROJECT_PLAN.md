@@ -72,6 +72,7 @@ AgentTown/
 ├── .devcontainer/                 # secured dev container (ADR-001)
 ├── docs/
 │   ├── architecture.md
+│   ├── nats-nui.md                # watching NATS messages with NUI
 │   ├── progress.md
 │   ├── decisions/                 # ADR-001 … ADR-003
 │   └── handoff/ervis.md, colleague.md

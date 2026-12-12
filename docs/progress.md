@@ -36,6 +36,7 @@ The project is the simplified final version described in `PROJECT_PLAN.md`: two 
 
 ### Shared
 - `AgentTown.Contracts` (generated): NATS subjects, message records, seed records, time helpers and the `Bus` class.
+- `docs/nats-nui.md`: how to watch and send NATS messages with NUI.
 - ADR-001 (secured dev container), ADR-002 (agents propose, the world decides), ADR-003 (LLM only for interesting moments).
 
 ## Next

@@ -23,6 +23,10 @@ A virtual town of LLM-driven agents that work, trade, talk and react to live eve
    Optional: `TICK_MS=200` speeds up time; `LLM_MODEL=qwen2.5:3b-instruct` picks a smaller model. Without Ollama the agents follow rules only.
    Open http://localhost:5000: the live map, the event feed, click an agent to see it, and buttons to start a town event.
 
+## Checking the NATS messages
+
+To watch and send the messages between World and Agents in a GUI, use NUI: see [`docs/nats-nui.md`](docs/nats-nui.md).
+
 > **Run `claude` and `codex` only in the dev container terminal**, not in your Mac's own terminal. Inside the container they can't touch your computer; outside it they can.
 
 ## Dev container security
