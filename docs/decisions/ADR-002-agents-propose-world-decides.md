@@ -1,6 +1,6 @@
 # ADR-002: Agents propose, the World decides
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-07
 - **Deciders:** A, B
 

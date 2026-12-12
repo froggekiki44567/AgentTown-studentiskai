@@ -2,46 +2,48 @@
 
 > Updated at the end of every session.
 
-## Current phase: 1–3 in parallel (A is ahead on the agent side, waiting for B's infrastructure)
+## Current state: final version, working
 
-| Phase | Status | Notes |
+The project is the simplified final version described in `PROJECT_PLAN.md`: two services (World and Agents) that talk over NATS, plus a shared contract. It builds with 0 warnings and 0 errors.
+
+| Area | Owner | Status |
 |---|---|---|
-| 1. Foundation | 🔄 In progress | Contracts + ADR-002/003 done (A). AppHost/Messaging/Persistence pending (B) |
-| 2. World without LLM | 🔄 In progress | Agents side done in memory (state, needs, planner, loop, telemetry). World side on `b/world-foundation` |
-| 3. LLM + UI | 🔄 In progress | LLM client, prompts, parser, scheduler, interesting-moment detector done |
-| 4. Economy + memory | 🔄 In progress | A: memory and relationships done (in-memory stores). B: economy/bank pending |
-| 5. Events | ⬜ | |
-| 6. Quality | ⬜ | |
-| 7. Defense | ⬜ | |
-
-**A (Ervis) tasks done: 37 of 72 (~51%).** Goal of 50% (36 tasks) reached.
+| `AgentTown.Agents` – the agents' minds | A – Ervis | ✅ Done |
+| `AgentTown.World` – clock, town rules, web UI | B – Colleague | ✅ Done |
+| `AgentTown.Contracts` – messages, subjects, `Bus` | Generated, shared | ✅ Done |
+| Seed data (`agents.json`, `map.json`, LLM prompts) | A: agents + prompts, B: map | ✅ Done |
+| Demo scenario (`seed/demo-scenario.json`) | Both | ⬜ Placeholder |
 
 ## Done
-- Repo, solution structure, secured dev container (ADR-001).
-- A: `AgentTown.Contracts` (envelope, subjects, events, models) + serialization tests; ADR-002, ADR-003. (`a/contracts`)
-- A: `AgentState`, `NeedsSystem`, `RuleBasedPlanner` with edge cases (no job, no money). (`a/agent-brain`)
-- A: 20 seed agents with loader, validation and tests. (`a/agents-seed`, not merged yet)
-- A: `AgentTown.Llm`: `ILlmClient`, `OllamaLlmClient`, `FakeLlmClient`, health check, `PromptBuilder`, `DecisionParser`, `LlmScheduler` (budget, timeout, concurrency), LLM metrics. (`a/llm`)
-- A: `InterestingMomentDetector`, `AgentDecisionService` (rules vs LLM, fallback). (`a/llm`)
-- A: `AgentLoop` (one active action per agent, ActionResult handling, pending timeout, LLM in background), `AgentRegistry` (in-memory), `TownDirectory`, `AgentTelemetry` (`agents.decisions`, `agents.action_failures`, decision spans), DI wiring, `AgentThought` after LLM decisions. Tests: loop, wiring, 10 agents through one day. (`a/agent-loop`)
-- A: Conversations: `ConversationPromptBuilder` + `ConversationReplyParser` (Llm), `ConversationService` (2–4 lines, turns, early end, agreement, tone per speaker, LLM failure ends it cleanly). An accepted `Talk` starts the conversation in the background; both agents are busy until it ends and both gain Social. `AgentLoop.ConversationFinished` event for memory/relationships. (`a/conversations`)
-- A: Memory (`a/memory`): `MemoryWriter` (action results, LLM decisions, conversations for both sides, transactions, bankruptcy; embeddings via `EmbedAsync`), importance heuristic (`MemoryImportance`), `MemoryRetriever` (recency + importance + relevance, min-max normalized, configurable weights, top 5), memories in the decision and conversation prompts. `IMemoryStore` with an in-memory store (max 500 per agent) until the `Memories` table exists.
-- A: Relationships (`a/relationships`): `RelationshipService` (affinity -100…100 from conversation tone × 2 per side; agent↔agent `Transfer` raises the receiver's affinity and books a debt in `Balance`, paying back evens it out), labels ("a good friend who owes you 20.00 EUR"), in the decision prompt (nearby people + "People you know (not here)") and the conversation prompt, and in `InterestingMomentDetector` (`DebtorNearby`; a friend nearby triggers `SocialChance` at Social < 70). `IRelationshipStore` with an in-memory store until the `Relationships` table exists.
-- A: `IAgentMindQuery` + `MemoryView` / `RelationshipView` in `AgentTown.Contracts.Mind` (new, additive); `AgentMindQuery` implementation in Agents over the stores.
-- Tests: 230 passing (Contracts 29, Llm 60, Agents 141).
 
-## In progress / next (A)
-- Day 17: daily reflections (needs no B work); restore state after restart needs Persistence.
-- Day 19: reactions to `town.events.applied` (can be done with the in-memory loop and tests before B's NATS is ready).
+### A – Ervis: `AgentTown.Agents`
+- `AgentState`: the agent's local copy (money, location, inventory) and its needs. Hunger, Energy and Social go down every tick and recover after actions.
+- `Planner`: the everyday routine without the LLM (sleep at night → eat when hungry → rest when tired → work on shift → go to the park when lonely → idle).
+- `Moments`: decides when an agent asks the LLM (town event, failed action, debtor or friend nearby, people nearby when lonely, little money), with a 1-hour cooldown.
+- `Llm` (`OllamaLlm`, `LlmScheduler`): calls Ollama for decisions and embeddings; at most 2 calls at once, 4 new calls per tick, 15 s timeout; never throws, so the agent falls back to rules.
+- `Prompts`: builds the decision and conversation prompts and checks the LLM's JSON (unknown action or target is rejected).
+- `Brain`: rules or LLM for every decision with a fallback, and conversations of 2–4 lines where the two agents take turns.
+- `Memory`: first-person memories with importance 1–10 and embeddings; recall by recency + importance + relevance (Stanford "Generative Agents"), top 5 into the prompt.
+- `Relationships`: one-way affinity (−100…100) from conversation tone and gifts, debts, and text labels for the prompts ("a good friend who owes you 20.00 EUR").
+- `AgentLoop` + `Program`: on every tick updates needs and sends each free agent's action; handles results, wages, transfers and town events.
+- `seed/agents.json` (20 agents), `seed/prompt-decision.txt`, `seed/prompt-conversation.txt`.
 
-## Blockers
-- A needs B's `INatsBus` (Messaging) to hook `AgentLoop` to `town.tick` / `town.actions.result.*`.
-- A needs B's `Persistence` (`TownDbContext`) for registry DB loading and the `Memories` / `Relationships` tables.
-- `IAgentMindQuery` is implemented inside the Agents service (in-memory stores). The Api runs in another process, so for `GET /api/agents/{id}/memories|relationships` B needs either the DB tables (Api implements the interface over them) or an Agents endpoint/NATS request. Decide together.
+### B – Colleague: `AgentTown.World`
+- `Town`: the real state of the town. Map with roads, BFS pathfinding, walking one cell per tick, and a check for every action (Move, Work, Buy, Eat, Sleep, Talk, Transfer). Shops with stock that is refilled every night, jobs with a daily wage, transfers between agents.
+- `Program`: the clock (`TICK_MS`), NATS subscriptions, the `/api/state` and `/api/event` endpoints and the event feed.
+- `wwwroot/index.html`: the live map, the event feed, agent details on click, and buttons to start town events.
+- `seed/map.json`.
+
+### Shared
+- `AgentTown.Contracts` (generated): NATS subjects, message records, seed records, time helpers and the `Bus` class.
+- ADR-001 (secured dev container), ADR-002 (agents propose, the world decides), ADR-003 (LLM only for interesting moments).
+
+## Next
+- Fill in `seed/demo-scenario.json` for the defense.
+- Prepare the defense slides and a backup video of the demo.
 
 ## Known issues
-- No CI: `.github/` (workflows, Dependabot, CODEOWNERS) was never committed, so PRs run no checks. Repo infrastructure is B's area.
-- Transaction memories assume World uses agent ids as account ids for agent wallets (`AgentLoop.OnTransaction`). Confirm with B.
-- `ConversationService` publishes all lines when the conversation ends (not line by line), so the UI gets them together; B's bubbles can stagger them with `LineIndex`.
-- `a/agents-seed` is not merged into the `a/llm` → `a/agent-loop` line yet; merge it when opening PRs.
-- Branches `a/contracts`, `a/agent-brain`, `a/llm` are stacked and not yet merged into `main` via PRs.
+- Everything is kept in memory: memories, relationships and money are lost when a service restarts.
+- Conversation lines are published together when the conversation ends; the UI shows them in the feed in that order.
+- There is no automated test project and no CI (`.github/` is not in the repo).
+- `packages.lock.json` files are not committed yet.

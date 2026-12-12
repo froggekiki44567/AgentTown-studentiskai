@@ -1,6 +1,6 @@
 # ADR-003: The LLM is used only for interesting moments
 
-- **Status:** Proposed
+- **Status:** Accepted
 - **Date:** 2026-11-07
 - **Deciders:** A, B
 

@@ -1,6 +1,6 @@
 # AgentTown
 
-A virtual town of LLM-driven agents that work, trade, talk and react to live events. Built with C#/.NET 10, NATS and Ollama. Full plan: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
+A virtual town of LLM-driven agents that work, trade, talk and react to live events. Built with C#/.NET 10, NATS and Ollama. Full description: [`PROJECT_PLAN.md`](PROJECT_PLAN.md).
 
 ## Getting started (local, Docker Desktop)
 
@@ -39,8 +39,6 @@ AI agents run with shell access inside the container, so it is locked down (deta
 | Codex asks before acting outside the workspace | `.devcontainer/codex-config.toml` |
 | Only nuget.org as a package source | `nuget.config` |
 | Lock files + vulnerability audit on restore | `Directory.Build.props` |
-| Secret scanning, locked restore, vulnerable package check in CI | `.github/workflows/ci.yml` |
-| Weekly dependency updates | `.github/dependabot.yml` |
 
 **Need a new domain?** Add it to `.devcontainer/allowed-domains.txt` and rebuild the container. Agents cannot change the allowlist themselves.
 
@@ -52,21 +50,19 @@ AI agents run with shell access inside the container, so it is locked down (deta
 
 ## Structure
 
-| Project | What it does |
-|---|---|
-| `AgentTown.Contracts` | NATS subjects, event records, seed records, the small `Bus` wrapper |
-| `AgentTown.World` | `Town`: map and BFS pathfinding, moving 1 cell per tick, jobs and wages, shops, transfers; validates every action (ADR-002). Also serves the web UI (`wwwroot/index.html`, one page with a canvas map that polls `/api/state`) |
-| `AgentTown.Agents` | `Planner` (rules), `Moments` (when to ask the LLM, ADR-003), `LlmScheduler` (budget, concurrency, timeout), `Prompts`, `Memory` (recency + importance + relevance), `Relationships`, `Brain` (decisions and conversations), `AgentLoop` |
+| Project | Built by | What it does |
+|---|---|---|
+| `AgentTown.Contracts` | Generated (shared) | NATS subjects, event records, seed records, the small `Bus` wrapper |
+| `AgentTown.World` | B – Colleague | `Town`: map and BFS pathfinding, moving 1 cell per tick, jobs and wages, shops, transfers; validates every action (ADR-002). Also serves the web UI (`wwwroot/index.html`, one page with a canvas map that polls `/api/state`) |
+| `AgentTown.Agents` | A – Ervis | `Planner` (rules), `Moments` (when to ask the LLM, ADR-003), `LlmScheduler` (budget, concurrency, timeout), `Prompts`, `Memory` (recency + importance + relevance), `Relationships`, `Brain` (decisions and conversations), `AgentLoop` |
 
 Data lives in `seed/`: `agents.json`, `map.json` (buildings, jobs, shop stock) and the two LLM system prompts.
 
 ## One-time GitHub settings (do these by hand)
 
-- [ ] **Branch protection on `main`:** require a PR, 1 approval, review from Code Owners, the `Build & test` and `Secret scan` checks; block force pushes and deletions.
+- [ ] **Branch protection on `main`:** require a PR and 1 approval; block force pushes and deletions.
 - [ ] **Secret scanning + push protection** (Settings → Code security).
 - [ ] **Dependabot alerts and security updates** on.
 - [ ] **2FA** on both GitHub accounts.
-- [ ] Replace `ERVIS_USERNAME` / `COLLEAGUE_USERNAME` in `.github/CODEOWNERS`.
-- [ ] Actions → General → Workflow permissions: **Read repository contents**.
 
 > VS Code passes your Git credentials into the container, so an agent *could* push a branch. Branch protection is what keeps `main` safe – don't skip it.

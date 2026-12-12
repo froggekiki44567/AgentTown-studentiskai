@@ -1,28 +1,25 @@
-# Ervis – Handoff
+# Ervis (A) – Handoff
 
 > Updated at the end of each session.
 
-## Last session: 2026-11-07
+## Area
+`src/AgentTown.Agents` – the minds of all agents – plus `seed/agents.json` and the two LLM prompt files.
 
-### What I did
-- Day 2: `AgentTown.Contracts` + serialization tests, ADR-002, ADR-003 (`a/contracts`).
-- Day 3: 20 seed agents with loader and tests (`a/agents-seed`).
-- Days 4–7: `AgentState`, `NeedsSystem`, `RuleBasedPlanner`, `AgentLoop`, `AgentRegistry` (in-memory), telemetry (`a/agent-brain`, `a/agent-loop`).
-- Days 9–11: `AgentTown.Llm` (Ollama + fake client, health check, prompt builder, decision parser, scheduler, metrics), `InterestingMomentDetector`, `AgentDecisionService` (`a/llm`).
-- Day 16: relationships (`RelationshipService`, in-memory store, prompts, detector) and `IAgentMindQuery` (`a/relationships`, stacked on `a/memory`).
+## What I built
+- `AgentState.cs` – the agent's local state and needs (Hunger, Energy, Social).
+- `Planner.cs` – the rule-based daily routine (`Planner`) and the detector for interesting moments (`Moments`).
+- `Llm.cs` – the Ollama client and `LlmScheduler` (concurrency 2, budget 4 calls per tick, 15 s timeout, fallback to rules).
+- `Prompts.cs` – decision and conversation prompts, checking the LLM's JSON.
+- `Brain.cs` – decisions (rules or LLM) and conversations between two agents.
+- `Memory.cs` – memories with importance and embeddings, recall by recency + importance + relevance.
+- `Relationships.cs` – affinity and debts between agents.
+- `AgentLoop.cs`, `Program.cs` – the main loop and wiring to NATS.
 
-### Where I stopped
-Day 16 relationships on `a/relationships` (stacked on `a/memory`). Build clean, 230 tests green. 37 of 72 A tasks done (50% goal reached).
+## State
+Done and working. The service builds with 0 warnings and runs with or without Ollama (without it, rules only).
 
-### What comes next
-- Day 17: daily reflection (LLM summary at night, importance 7, as a `Reflection` memory).
-- Day 19: react to `town.events.applied` (memory importance 8–10, forced LLM decision, "What just happened in town").
+## What comes next
+- Help fill in `seed/demo-scenario.json` and prepare the defense demo.
 
-### What I need from colleague
-- UI: conversation lines arrive together at the end of a conversation; show them one after another by `LineIndex`.
-- `AgentTown.Messaging` with `INatsBus` so the loop can subscribe to `town.tick` and `town.actions.result.*`.
-- `AgentTown.Persistence` (`TownDbContext`) and the `Memories` table with `vector(768)`; columns match `MemoryRecord` (Id, AgentId, Tick, Kind, Text, Importance, Embedding, LastAccessedTick).
-- Confirm: are agent wallet account ids the agent ids in `TransactionCompleted`? Relationships also rely on it (agent↔agent `Transfer`).
-- `Relationships` table: AgentId, OtherAgentId, Affinity (-100…100), LastInteractionTick, plus `Balance` (decimal, positive = the other owes this agent). Matches `RelationshipRecord`.
-- Api agent panel: use `IAgentMindQuery` from `AgentTown.Contracts.Mind` (`GetMemoriesAsync`, `GetRelationshipsAsync`). It is implemented in the Agents process today; we need to agree how the Api reaches it (DB tables or a request to Agents).
-- Review the stacked PRs: `a/contracts` → `a/agent-brain` → `a/llm` → `a/agent-loop`, plus `a/agents-seed`.
+## What I need from the colleague
+- Nothing open.
