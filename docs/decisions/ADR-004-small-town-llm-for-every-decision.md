@@ -1,8 +1,8 @@
 # ADR-004: A small town where the LLM can make every decision
 
-- **Status:** Proposed (A); B to confirm
+- **Status:** Accepted
 - **Date:** 2026-12-13
-- **Deciders:** A
+- **Deciders:** A, B
 
 ## Context
 With 20 agents and ADR-003, the LLM was asked only at interesting moments and with a 1-hour cooldown.

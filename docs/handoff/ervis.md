@@ -27,4 +27,4 @@ Latest session (2026-12-13): `seed/agents.json` cut to 4 agents (Jonas 01, Rūta
 - Left: the LLM sometimes picks `Talk` with nobody nearby; it is rejected and the rules are used.
 
 ## What I need from the colleague
-- Confirm ADR-004 (4 agents, `LLM_MODE=all`). World needs no code change, but it now shows 4 agents.
+- Nothing open. (ADR-004 is accepted; World needed no code change and now shows 4 agents.)

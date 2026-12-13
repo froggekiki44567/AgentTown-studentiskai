@@ -40,7 +40,7 @@ The project is the simplified final version described in `PROJECT_PLAN.md`: two 
 - `AgentTown.Contracts` (generated): NATS subjects, message records, seed records, time helpers and the `Bus` class.
 - `docs/nats-nui.md`: how to watch and send NATS messages with NUI.
 - `docs/api.http`: ready requests for the World HTTP API (`/api/state`, `/api/event`) for Visual Studio, VS Code REST Client or Postman.
-- ADR-001 (secured dev container), ADR-002 (agents propose, the world decides), ADR-003 (LLM only for interesting moments), ADR-004 (4 agents, optional `LLM_MODE=all`; proposed by A, B to confirm).
+- ADR-001 (secured dev container), ADR-002 (agents propose, the world decides), ADR-003 (LLM only for interesting moments), ADR-004 (4 agents, optional `LLM_MODE=all`).
 
 ## Next
 - Prepare the defense slides and record the backup video of the demo (`seed/demo-scenario.json`, `backupVideo`).
