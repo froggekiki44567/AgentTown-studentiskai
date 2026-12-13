@@ -178,8 +178,8 @@ If the JSON can't be read, the action or target doesn't exist, or there is no an
 
 Full instructions are in `README.md`. Short version:
 
-1. Docker Desktop, VS Code and the Dev Containers extension. Open the repo → "Reopen in Container". NATS starts next to the container.
-2. Ollama **natively on your computer**: `ollama pull qwen2.5:7b-instruct` and `ollama pull nomic-embed-text`.
+1. Docker Desktop (with about 8 GB of memory), VS Code and the Dev Containers extension. Open the repo → "Reopen in Container". NATS and Ollama start next to the dev container.
+2. Download the models once: `docker exec agenttown-ollama-1 ollama pull qwen2.5:7b-instruct` and `docker exec agenttown-ollama-1 ollama pull nomic-embed-text`. The `ollama` service uses an NVIDIA GPU; on a computer without NVIDIA, comment out its `deploy:` part in `.devcontainer/docker-compose.yml`.
 3. Two terminals:
    ```bash
    dotnet run --project src/AgentTown.World    # http://localhost:5000

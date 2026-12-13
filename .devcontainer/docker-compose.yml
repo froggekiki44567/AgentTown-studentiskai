@@ -10,10 +10,12 @@ services:
     environment:
       ConnectionStrings__nats: "nats://nats:4222"
       ConnectionStrings__townDb: "Host=postgres;Port=5432;Database=agenttown;Username=agenttown;Password=agenttown-dev"
-      ConnectionStrings__ollama: "Endpoint=http://host.docker.internal:11434"
+      # Ollama runs in the "ollama" service below. To use Ollama installed on your computer instead,
+      # change this to "Endpoint=http://host.docker.internal:11434".
+      ConnectionStrings__ollama: "Endpoint=http://ollama:11434"
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    depends_on: [nats, postgres]
+    depends_on: [nats, postgres, ollama]
   nats:
     image: nats:2-alpine
     command: ["-js", "-sd", "/data"]
@@ -25,8 +27,24 @@ services:
       POSTGRES_USER: agenttown
       POSTGRES_PASSWORD: agenttown-dev
     volumes: [pg-data:/var/lib/postgresql/data]
+  ollama:
+    image: ollama/ollama
+    volumes: [ollama-data:/root/.ollama] # downloaded models stay after a rebuild
+    environment:
+      OLLAMA_KEEP_ALIVE: "24h"            # keep the model in memory between calls
+    # Uses the NVIDIA graphics card (Windows with an up-to-date NVIDIA driver).
+    # On a Mac or a PC without NVIDIA the container will not start: put a # before
+    # these 7 lines there, and Ollama runs on the CPU instead (much slower).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 volumes:
   claude-config:
   codex-config:
   nats-data:
   pg-data:
+  ollama-data:

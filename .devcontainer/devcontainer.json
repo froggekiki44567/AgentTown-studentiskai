@@ -3,7 +3,7 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "dev",
   "workspaceFolder": "/workspace",
-  "runServices": ["dev", "nats", "postgres"],
+  "runServices": ["dev", "nats", "postgres", "ollama"],
   "shutdownAction": "stopCompose",
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "lts" },

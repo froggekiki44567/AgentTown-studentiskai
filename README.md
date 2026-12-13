@@ -5,15 +5,17 @@ A virtual town of LLM-driven agents that work, trade, talk and react to live eve
 ## Getting started (local, Docker Desktop)
 
 1. Install **Docker Desktop**, **VS Code** and the **Dev Containers** extension.
-2. Install [Ollama](https://ollama.com) **on your computer** (not in Docker – natively it uses the GPU / Apple Silicon) and pull the models:
+2. Give Docker enough memory for the LLM (about 8 GB for the 7b model):
+   - **Windows:** create `C:\Users\<you>\.wslconfig` with `[wsl2]` and `memory=10GB` on the next line, then run `wsl --shutdown` and start Docker Desktop again.
+   - **Mac:** Docker Desktop → Settings → Resources → Memory.
+   - The `ollama` service in `.devcontainer/docker-compose.yml` uses an **NVIDIA graphics card** (needs an up-to-date NVIDIA driver on Windows). **On a Mac or a PC without NVIDIA** put a `#` before its 7 `deploy:` lines, otherwise the container won't start; Ollama then runs on the CPU and is much slower.
+3. Open the repo in VS Code → **Dev Containers: Reopen in Container**. NATS, Postgres and **Ollama** start automatically next to the dev container. Download the models once, in your computer's terminal (PowerShell or Terminal):
    ```bash
-   ollama pull qwen2.5:7b-instruct
-   ollama pull nomic-embed-text
+   docker exec agenttown-ollama-1 ollama pull qwen2.5:7b-instruct
+   docker exec agenttown-ollama-1 ollama pull nomic-embed-text
    ```
-   - Weaker machine (no GPU, < 16 GB RAM)? Use `qwen2.5:3b-instruct` and create `.devcontainer/.env` with `LLM_MODEL=qwen2.5:3b-instruct`.
-   - Linux: make Ollama listen on the Docker bridge (`OLLAMA_HOST=0.0.0.0` for the Ollama service).
-   - Only one of you has a good machine? The other sets `OLLAMA_CONNECTION=Endpoint=http://<ip>:11434` in `.devcontainer/.env`, and that IP must be added to the firewall allowlist.
-3. Open the repo in VS Code → **Dev Containers: Reopen in Container**. NATS and Postgres start automatically next to the dev container; the log shows whether Ollama and the models were found.
+   - Weaker machine or no GPU? Pull `qwen2.5:3b-instruct` instead and start Agents with `LLM_MODEL=qwen2.5:3b-instruct`.
+   - Prefer Ollama installed on your computer (it can use any GPU, also AMD and Apple Silicon)? In `.devcontainer/docker-compose.yml` set `ConnectionStrings__ollama` to `Endpoint=http://host.docker.internal:11434` and rebuild the container.
 4. Inside the container terminal, sign in once: `claude`, then `codex` (choose "Sign in with ChatGPT").
 5. Run the two services in two terminals:
    ```bash
