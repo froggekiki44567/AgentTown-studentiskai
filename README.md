@@ -22,7 +22,7 @@ A virtual town of LLM-driven agents that work, trade, talk and react to live eve
    dotnet run --project src/AgentTown.World    # the clock, map, money, rules + web UI at http://localhost:5000
    dotnet run --project src/AgentTown.Agents   # the agents' minds (needs, rules, LLM, memory)
    ```
-   Optional: `TICK_MS=200` speeds up time; `LLM_MODEL=qwen2.5:3b-instruct` picks a smaller model. Without Ollama the agents follow rules only.
+   Optional: `TICK_MS=200` speeds up time; `LLM_MODEL=qwen2.5:3b-instruct` picks a smaller model; `LLM_MODE=all` (on Agents) lets the LLM make almost every daytime decision instead of only interesting moments. Without Ollama the agents follow rules only.
    Open http://localhost:5000: the live map, the event feed, click an agent to see it, and buttons to start a town event.
 
 ## Checking the NATS messages

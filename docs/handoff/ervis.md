@@ -18,8 +18,13 @@
 ## State
 Done and working. The service builds with 0 warnings and runs with or without Ollama (without it, rules only).
 
+Latest session (2026-12-13): `seed/agents.json` cut to 4 agents (Jonas 01, Rūta 05, Darius 09, Karolis 14). Added the optional `LLM_MODE=all` switch in `Moments` (`Planner.cs`): every awake agent asks the LLM after a 2-tick cooldown; rules remain the fallback. Tested: 37 LLM decisions in 60 s, 0 fallbacks.
+
 ## What comes next
-- Help fill in `seed/demo-scenario.json` and prepare the defense demo.
+- `seed/demo-scenario.json` now holds the defense demo plan: preparation, a 10-minute script, and plan B (rules only, tested) / plan C (backup video) if Ollama fails. Next: slides and the backup video.
+- Shift problem fixed (2026-12-13): the decision prompt now says "You are ON SHIFT now" / "NOT on shift, do NOT choose Work", and `Brain` uses the rules if the LLM still picks `Work` outside the shift. Shift failures in a 90 s test: 4 → 1.
+- Also fixed (2026-12-13): `Work` while not at the workplace (now becomes a `Move` there), `Talk` to someone who had just left (a walking agent is now on the road, not in the old building), and `Work` sent after the shift ended while the LLM was thinking. 90 s test: 0 actions refused by World.
+- Left: the LLM sometimes picks `Talk` with nobody nearby; it is rejected and the rules are used.
 
 ## What I need from the colleague
-- Nothing open.
+- Confirm ADR-004 (4 agents, `LLM_MODE=all`). World needs no code change, but it now shows 4 agents.

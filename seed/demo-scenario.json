@@ -1,3 +1,83 @@
 {
-  "note": "Placeholder — fill in Day 27 (both). 30 agents with interesting personalities for the defense demo."
+  "note": "Defense demo plan (about 10 minutes). Not read by any code: it is a script for the presenters. 4 agents (ADR-004).",
+  "before": {
+    "when": "30 minutes before the defense",
+    "steps": [
+      "Start Docker Desktop and open the repo in the dev container (VS Code: Reopen in Container).",
+      "Check the models (container terminal): curl http://ollama:11434/api/tags -> must list qwen2.5:7b-instruct and nomic-embed-text.",
+      "Warm up the model, so the first answer in the demo is not slow (the first call loads the model, ~30 s): curl http://ollama:11434/api/generate -d '{\"model\":\"qwen2.5:7b-instruct\",\"prompt\":\"Say hi\",\"stream\":false}'",
+      "Check the GPU (PowerShell): docker exec agenttown-ollama-1 ollama ps -> PROCESSOR should say 100% GPU.",
+      "Terminal 1: dotnet run --project src/AgentTown.World",
+      "Terminal 2: LLM_MODE=all dotnet run --project src/AgentTown.Agents -> first line must say 'used for every decision (LLM_MODE=all)'.",
+      "Open http://localhost:5000 and let the town run 1-2 minutes so the feed is not empty.",
+      "NUI (PowerShell, see docs/nats-nui.md): docker start nui, or the first time: docker run -d --name nui --network agenttown_default -p 127.0.0.1:31311:31311 -v nui-db:/db ghcr.io/nats-nui/nui:latest. Open http://localhost:31311, connect to nats://nats:4222, subscribe to town.actions.> and town.events.applied.",
+      "API: open docs/api.http in Visual Studio / VS Code (REST Client), or Postman with POST http://localhost:5000/api/event and body {\"description\": \"Free bread at the bakery today!\"}.",
+      "Have the backup video open in another window (see 'backupVideo')."
+    ]
+  },
+  "steps": [
+    {
+      "minute": "0-1",
+      "do": "Show the page: map, clock, event feed.",
+      "say": "Four agents live in this town. Two services: World owns the real state (map, money, rules), Agents is their minds. They only talk over NATS (ADR-002)."
+    },
+    {
+      "minute": "1-3",
+      "do": "Click each agent on the map: Jonas, Rūta, Darius, Karolis.",
+      "show": "Traits, goal, money, job and the last 🧠 thought on the card.",
+      "say": "Jonas is a generous bakery owner with 400 EUR, Rūta is the town gossip, Darius is grumpy and in debt with 40 EUR, Karolis is lazy, jobless and almost broke. Their personality goes into every LLM prompt."
+    },
+    {
+      "minute": "3-5",
+      "do": "Point at the feed: 🧠 thoughts, 💬 conversation lines, 💶 money (wages, purchases).",
+      "show": "Terminal 2: the 🧠 lines are decisions from the LLM.",
+      "say": "With LLM_MODE=all almost every daytime decision comes from qwen2.5:7b on the local GPU. The LLM only proposes an action; World checks it and can refuse it."
+    },
+    {
+      "minute": "5-7",
+      "do": "Press '🏦 Bankas bankrutavo'.",
+      "show": "📢 event in the feed, then new 🧠 thoughts. Compare Jonas (rich) and Darius (in debt) / Karolis (broke).",
+      "say": "Every agent thinks about the event with the LLM on its next decision, even at night. Each one reacts in character, using its memories."
+    },
+    {
+      "minute": "7-8",
+      "do": "Under the hood. 1) NUI: show town.actions.requested (from Agents) and town.actions.result (from World) next to each other. 2) Postman or docs/api.http: send POST /api/event with your own text, e.g. 'Free bread at the bakery today!'.",
+      "show": "The event appears in NUI on town.events.applied and in the web feed as 📢 at the same time. GET /api/state returns the whole town as JSON.",
+      "say": "The two services never call each other: everything is a NATS message. Agents only propose an action, World answers success or a failure reason (ADR-002). The web page uses the same small HTTP API as Postman."
+    },
+    {
+      "minute": "8-9",
+      "do": "Optional, shows robustness: in PowerShell run docker stop agenttown-ollama-1, wait ~20 s, then docker start agenttown-ollama-1.",
+      "show": "The town keeps moving; terminal 2 shows 'LLM not used (...), following rules.'",
+      "say": "If the LLM is slow, busy or down, the agents fall back to simple rules (ADR-003). The town never freezes."
+    },
+    {
+      "minute": "9-10",
+      "do": "Questions. Likely ones are in PROJECT_PLAN.md section 8 (why NATS, forbidden actions, why only 4 agents, memory, relationships)."
+    }
+  ],
+  "ifOllamaFails": {
+    "signs": [
+      "No 🧠 thoughts and no 💬 lines in the feed.",
+      "Terminal 2 shows 'LLM not used (Timeout)' or 'no LLM (only rules)'.",
+      "curl http://ollama:11434/api/tags does not answer or lists no models."
+    ],
+    "quickFixes": [
+      "Ollama container stopped: PowerShell -> docker start agenttown-ollama-1, then restart terminal 2.",
+      "Models missing: PowerShell -> docker exec agenttown-ollama-1 ollama pull qwen2.5:7b-instruct (needs internet, ~4.7 GB, so do it before the defense).",
+      "Very slow (CPU instead of GPU, or a weak laptop): restart Agents with LLM_MODEL=qwen2.5:3b-instruct (pull it beforehand), or without LLM_MODE=all."
+    ],
+    "planB": {
+      "what": "Run the town on rules only. Do not spend more than 2 minutes on fixing.",
+      "how": "Terminal 2: Ctrl+C, then: ConnectionStrings__ollama= dotnet run --project src/AgentTown.Agents (first line says 'no LLM (only rules)').",
+      "show": "Agents still walk, work, buy bread, eat and sleep; wages and purchases still appear as 💶 in the feed. Events appear as 📢, but the agents do not react to them and there are no 🧠 thoughts or 💬 conversations. NUI and the API still work, so the under-the-hood part (step 7-8) can be shown in full.",
+      "say": "This is the fallback by design (ADR-003): without the LLM the town still runs. The LLM part is shown in the backup video."
+    },
+    "planC": "If the town does not start at all (Docker, NATS or build problems): play the backup video and explain the architecture from docs/architecture.md."
+  },
+  "backupVideo": {
+    "what": "A 3-4 minute screen recording of steps 1-6 with LLM_MODE=all, made when everything works.",
+    "how": "Windows: Win+G (Xbox Game Bar) or OBS. Record the browser and terminal 2 side by side.",
+    "keep": "On the laptop AND on a USB stick or cloud drive."
+  }
 }

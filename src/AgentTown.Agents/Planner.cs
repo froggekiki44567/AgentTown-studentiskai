@@ -84,9 +84,13 @@ public record NearbyRelation(string Name, int Affinity, decimal Balance);
 
 // Decides when an agent asks the LLM instead of following the rules (ADR-003).
 // Returns why this moment is interesting (it goes into the prompt), or null for a normal moment.
+// With LLM_MODE=all every awake agent asks the LLM after a short cooldown; the rules stay as the fallback.
 public static class Moments
 {
     public const int CooldownTicks = 6; // at least 1 simulation hour between two LLM decisions
+    public const int AllModeCooldownTicks = 2; // LLM_MODE=all: 20 simulation minutes
+    public static readonly bool AllMode =
+        string.Equals(Environment.GetEnvironmentVariable("LLM_MODE"), "all", StringComparison.OrdinalIgnoreCase);
     public const decimal LowMoneyBelow = 20m;
     public const decimal DebtorNearbyFrom = 5m;
     public const double SocialChanceBelow = 50;
@@ -97,7 +101,8 @@ public static class Moments
     {
         if (a.TownEvent != null) // a town event is always important, even during the cooldown
             return "Something happened in town: " + a.TownEvent;
-        if (a.Status == AgentStatus.Sleeping || night || tick - a.LastLlmTick < CooldownTicks)
+        int cooldown = AllMode ? AllModeCooldownTicks : CooldownTicks;
+        if (a.Status == AgentStatus.Sleeping || night || tick - a.LastLlmTick < cooldown)
             return null;
         if (a.LastActionFailed)
             return "Your last action did not work out. Think of something else.";
@@ -120,6 +125,8 @@ public static class Moments
             return "There are people nearby and you would like some company.";
         if (a.Money < LowMoneyBelow)
             return $"You only have {a.Money:0.00} EUR left. What will you do about it?";
+        if (AllMode)
+            return "Nothing special is happening. Decide what you want to do next.";
         return null;
     }
 }

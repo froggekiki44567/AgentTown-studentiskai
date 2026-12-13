@@ -72,6 +72,14 @@ public class Brain
             rules.Fallback = "InvalidResponse: " + error;
             return rules;
         }
+        if (decision.Request.Type == ActionType.Work && (job == null || !job.IsOnShift(now.Hour))) // World would reject it
+        {
+            rules.Fallback = "InvalidResponse: Work outside the shift.";
+            a.LastLlmTick = now.Tick; // don't ask again at once with the same situation
+            return rules;
+        }
+        if (decision.Request.Type == ActionType.Work && !a.IsAt(job!.BuildingId)) // on shift but elsewhere: walk there first
+            decision.Request = decision.Request with { Type = ActionType.Move, TargetId = job.BuildingId };
         a.LastLlmTick = now.Tick;
         return decision;
     }

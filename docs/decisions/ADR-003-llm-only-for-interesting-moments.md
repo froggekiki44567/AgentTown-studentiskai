@@ -3,6 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-11-07
 - **Deciders:** A, B
+- **Note (2026-12-13):** still the default. ADR-004 adds an optional `LLM_MODE=all` and cuts the seed to 4 agents.
 
 ## Context
 The demo needs 30–50 agents. A local model (`qwen2.5:7b-instruct` via Ollama) on one consumer GPU

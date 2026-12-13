@@ -20,7 +20,8 @@ if (!string.IsNullOrWhiteSpace(ollama))
 {
     ollama = ollama.Replace("Endpoint=", "");
     ollamaClient = new OllamaLlm(new Uri(ollama), model, "nomic-embed-text");
-    Console.WriteLine($"{agents.Count} agents, LLM: {model} at {ollama}");
+    string mode = Moments.AllMode ? "every decision (LLM_MODE=all)" : "interesting moments only";
+    Console.WriteLine($"{agents.Count} agents, LLM: {model} at {ollama}, used for {mode}");
 }
 else
 {

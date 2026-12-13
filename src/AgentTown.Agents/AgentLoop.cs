@@ -70,9 +70,13 @@ public class AgentLoop
             }
             if (request.Type == ActionType.Idle) // nothing for World to do
                 return;
+            if (request.Type == ActionType.Work && job != null && !job.IsOnShift(_now.Hour))
+                return; // the shift ended while the LLM was thinking: decide again next tick
 
             a.Pending = request;
             a.PendingSince = tick.Tick;
+            if (request.Type == ActionType.Move && !a.IsAt(request.TargetId))
+                a.LocationId = null; // on the road until World answers, so nobody tries to talk to them at the old place
             if (request.Type != ActionType.Sleep && a.Status == AgentStatus.Sleeping)
                 a.Status = AgentStatus.Active;
             if (request.Type != ActionType.Work)

@@ -49,7 +49,16 @@ public static class Prompts
         if (job == null)
             t.AppendLine("Job: none (unemployed).");
         else
+        {
             t.AppendLine($"Job: {job.Title} at {job.BuildingId}, {job.ShiftStart}:00–{job.ShiftEnd}:00.");
+            // Small models don't compare times well, so say it plainly.
+            if (job.IsOnShift(now.Hour) && a.IsAt(job.BuildingId))
+                t.AppendLine($"You are ON SHIFT now (until {job.ShiftEnd}:00) and at your workplace. You may Work.");
+            else if (job.IsOnShift(now.Hour))
+                t.AppendLine($"You are ON SHIFT now (until {job.ShiftEnd}:00) but NOT at your workplace. To work, first Move to {job.BuildingId}.");
+            else
+                t.AppendLine($"You are NOT on shift now (your shift is {job.ShiftStart}:00–{job.ShiftEnd}:00). Do NOT choose Work.");
+        }
         t.AppendLine($"Money: {a.Money:0.00} EUR.");
         t.AppendLine($"Needs: Hunger {a.Hunger:0}/100, Energy {a.Energy:0}/100, Social {a.Social:0}/100.");
 
@@ -65,7 +74,7 @@ public static class Prompts
             t.AppendLine($"- {b.Id} ({b.Type}, {(b.IsOpen(now.Hour) ? "open" : "closed")})");
         t.AppendLine("People nearby:");
         if (nearby.Count == 0)
-            t.AppendLine("- nobody");
+            t.AppendLine("- nobody (you cannot Talk or Transfer right now; Move somewhere to meet people)");
         foreach (var person in nearby)
         {
             string relation = person.Relation == null ? "" : ", " + person.Relation;

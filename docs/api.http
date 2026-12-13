@@ -1,0 +1,20 @@
+### AgentTown World HTTP API
+# Open in Visual Studio (built in) or VS Code with the "REST Client" extension and click "Send Request".
+# The same requests work in Postman or curl. World must be running: dotnet run --project src/AgentTown.World
+
+@host = http://localhost:5000
+
+### The whole town: time, map, agents (money, position, status) and the event feed
+GET {{host}}/api/state
+
+### Start a town event (the same as the buttons in the web UI)
+POST {{host}}/api/event
+Content-Type: application/json
+
+{ "description": "The bank collapsed! Everyone is worried about their savings." }
+
+### A custom event
+POST {{host}}/api/event
+Content-Type: application/json
+
+{ "description": "Free bread at the bakery today!" }

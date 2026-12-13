@@ -32,7 +32,7 @@ The team has two people: **A = Ervis** and **B = Colleague**. Each person owns o
 
 ## 1. Project summary
 
-**AgentTown** is a virtual town with 20 LLM-driven agents. Each agent has a personality, a job, money, needs, memories and relationships with other agents. Agents walk around the map, work, buy and eat food, sleep, talk to each other and give each other money. The user can start a town event ("the bank collapsed", "a festival in the park", or any custom text) and watch the agents react live in the browser.
+**AgentTown** is a virtual town with 4 LLM-driven agents (ADR-004). Each agent has a personality, a job, money, needs, memories and relationships with other agents. Agents walk around the map, work, buy and eat food, sleep, talk to each other and give each other money. The user can start a town event ("the bank collapsed", "a festival in the park", or any custom text) and watch the agents react live in the browser.
 
 **What makes it interesting:**
 - Written fully in C#/.NET 10.
@@ -56,7 +56,7 @@ The team has two people: **A = Ervis** and **B = Colleague**. Each person owns o
 
 **Principle 1 – agents propose, the world decides (ADR-002).** The Agents service only *asks* for an action (`ActionRequested`). World checks it against the rules (enough money? shop open? is the target nearby?) and replies with `ActionResult`. A wrong LLM answer can never break the town.
 
-**Principle 2 – the LLM is only used for interesting moments (ADR-003).** Sleeping, working and eating follow simple rules. The LLM is asked only when something interesting happens: a town event, a failed action, a friend or a debtor nearby, little money left. If the LLM is slow, busy or gives a bad answer, the agent follows the rules. Without Ollama the whole town still runs on rules.
+**Principle 2 – the LLM is only used for interesting moments (ADR-003).** Sleeping, working and eating follow simple rules. The LLM is asked only when something interesting happens: a town event, a failed action, a friend or a debtor nearby, little money left. If the LLM is slow, busy or gives a bad answer, the agent follows the rules. Without Ollama the whole town still runs on rules. With `LLM_MODE=all` (ADR-004) the LLM makes almost every daytime decision and the rules are only the fallback.
 
 ### 2.1 Solution structure
 
@@ -77,11 +77,11 @@ AgentTown/
 │   ├── decisions/                 # ADR-001 … ADR-003
 │   └── handoff/ervis.md, colleague.md
 ├── seed/
-│   ├── agents.json                # 20 agents (personality, job, home, money)
+│   ├── agents.json                # 4 agents (personality, job, home, money)
 │   ├── map.json                   # map size, buildings, jobs, shop stock
 │   ├── prompt-decision.txt        # LLM system prompt for decisions
 │   ├── prompt-conversation.txt    # LLM system prompt for conversations
-│   └── demo-scenario.json         # placeholder for the defense scenario
+│   └── demo-scenario.json         # defense demo plan (script for the presenters, not read by code)
 └── src/
     ├── AgentTown.Contracts/       # messages, subjects, seed records, Bus   (generated, shared)
     ├── AgentTown.World/           # clock, town rules, web UI               (B – Colleague)
@@ -161,7 +161,7 @@ If the JSON can't be read, the action or target doesn't exist, or there is no an
 | World + web UI (B) | ✅ Done |
 | Contracts (shared) | ✅ Done |
 | Builds with 0 warnings | ✅ |
-| Demo scenario (`seed/demo-scenario.json`) | ⬜ Placeholder |
+| Demo scenario (`seed/demo-scenario.json`) | ✅ Done |
 
 ---
 
@@ -201,7 +201,8 @@ The first plan was a bigger system. We simplified it so that it runs reliably an
 | NATS JetStream with a stored stream | Plain NATS publish/subscribe | The town starts fresh every time, so nothing needs to be replayed |
 | PostgreSQL + pgvector for memories and relationships | In-memory stores | Same recall algorithm, no database to run |
 | OllamaSharp library | Direct HTTP calls to Ollama | Two small calls, no extra package |
-| Blazor + SignalR UI | One HTML page that polls `/api/state` | Simple and fast enough for 20 agents |
+| Blazor + SignalR UI | One HTML page that polls `/api/state` | Simple and fast enough for the town |
+| 20 agents, LLM only at interesting moments | 4 agents, optional `LLM_MODE=all` (ADR-004) | Each agent gets enough LLM time, so the LLM is visible in the demo |
 | Bank, loans, dynamic prices | Shops, wages and transfers between agents | Enough economy for the demo |
 
 ---
@@ -210,7 +211,8 @@ The first plan was a bigger system. We simplified it so that it runs reliably an
 
 - **Why NATS instead of direct calls?** The two services don't know about each other, only about the messages. Either side can be restarted or replaced, and a new listener can be added without changing the others.
 - **What if the LLM picks a forbidden action?** Agents checks the JSON first. If it still breaks a rule, World rejects it (`ActionResult.Success = false`) and the agent tries something else. The town state is never corrupted.
-- **How does one computer run 20 agents with an LLM?** Rules handle routine life. The LLM is used only for interesting moments, at most 4 new calls per tick, 2 at the same time, 15 s timeout, and a 1-hour cooldown per agent.
+- **How does one computer run agents with an LLM?** By default rules handle routine life and the LLM is used only for interesting moments (ADR-003): at most 4 new calls per tick, 2 at the same time, 15 s timeout, and a 1-hour cooldown per agent. That is how the design scales to more agents.
+- **Why only 4 agents?** So that every agent can use the LLM for almost every decision (`LLM_MODE=all`, ADR-004). With 20 agents most calls would time out. Test: about 50–70 LLM decisions in 90 s, 0 actions rejected by World.
 - **How does memory work?** Every memory has an importance (1–10) and an embedding. Recall scores each memory by recency + importance + relevance (cosine similarity with the situation), each scaled to 0–1, and the best 5 go into the prompt.
 - **How do relationships work?** Each agent has a one-way affinity (−100…100) towards others. It changes after conversations (tone × 2) and when money is given. Gifts are also tracked as debts.
 - **Who did what?** See section 3.

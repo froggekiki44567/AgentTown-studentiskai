@@ -11,11 +11,11 @@ Rules of the town:
 Allowed actions:
 - Idle: do nothing for now.
 - Move: walk to a building. target = building id.
-- Work: work at your workplace during your shift. target = workplace id.
+- Work: work at your workplace during your shift. target = workplace id. Only when the situation says you are ON SHIFT now and at your workplace.
 - Buy: buy an item. target = shop id, item = item id, quantity >= 1.
 - Eat: eat an item you carry. item, quantity = 1.
 - Sleep: sleep at home. target = home id.
-- Talk: talk to a nearby person. target = person id, say = what you say (one or two sentences).
+- Talk: talk to a nearby person. target = the id of someone under "People nearby", say = what you say (one or two sentences).
 - Transfer: give money to a person. target = person id, amount > 0.
 
 Answer with ONE JSON object and nothing else:

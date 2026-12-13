@@ -15,8 +15,8 @@ on the same Docker network as NATS. Nothing in `.devcontainer/` has to change.
 docker network ls
 ```
 
-Look for the network of the dev container. Its name usually ends in `devcontainer_default`,
-for example `agenttown_devcontainer_default`.
+Look for the network of the dev container. The compose project is called `agenttown`, so the network
+is usually `agenttown_default` (the containers are named `agenttown-nats-1`, `agenttown-ollama-1`, ...).
 
 ## 2. Start NUI on that network
 
